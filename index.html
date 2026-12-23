@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeiMunicipal.com — Sistemas & Transparência Pública</title>
+  <meta name="description" content="Suíte modular de Transparência Pública, GED, e-SIC, Processos de Pagamento, Patrimônio, Frota e Integração PNCP (Lei nº 14.133/2021) para Câmaras Municipais.">
+  <link rel="icon" type="image/png" href="logo.png">
+  <style>
+    :root {
+      --azul-escuro: #072133;
+      --azul-primario: #0d3552;
+      --azul-medio: #1b527a;
+      --destaque: #cf5327;
+      --destaque-hover: #b2431d;
+      --destaque-suave: #fff3ee;
+      --verde: #15803d;
+      --verde-claro: #dcfce7;
+      --ambar: #b45309;
+      --ambar-claro: #fef3c7;
+      --cinza-bg: #f8fafc;
+      --card: #ffffff;
+      --borda: #e2e8f0;
+      --texto: #0f172a;
+      --muted: #475569;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: var(--texto);
+      background: var(--cinza-bg);
+      line-height: 1.55;
+    }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+    /* Navbar Branca (contraste total com a logomarca) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--borda);
+      box-shadow: 0 2px 10px rgba(7, 33, 51, 0.05);
+    }
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 76px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--azul-escuro);
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.3px;
+    }
+    .brand-logo {
+      height: 56px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+    .brand-texto {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+    .brand-texto span.ext { color: var(--destaque); }
+    .brand-texto small {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.2px;
+      margin-top: 2px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .nav-links a {
+      color: var(--azul-escuro);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--destaque); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .btn-destaque { background: var(--destaque); color: #fff !important; }
+    .btn-destaque:hover { background: var(--destaque-hover); transform: translateY(-1px); }
+    .btn-primario { background: var(--azul-escuro); color: #fff !important; }
+    .btn-primario:hover { background: var(--azul-primario); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff !important;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn-disabled {
+      background: #f1f5f9;
+      color: #64748b;
+      border-color: #e2e8f0;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* Hero */
+    .hero {
+      background:
+        radial-gradient(circle at 86% 18%, rgba(207, 83, 39, 0.24), transparent 42%),
+        radial-gradient(circle at 12% 88%, rgba(27, 82, 122, 0.35), transparent 45%),
+        linear-gradient(145deg, var(--azul-escuro) 0%, var(--azul-primario) 100%);
+      color: #fff;
+      padding: 68px 0 64px;
+      border-bottom: 4px solid var(--destaque);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #fed7c7;
+      background: rgba(207, 83, 39, 0.24);
+      border: 1px solid rgba(254, 215, 199, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.14;
+      letter-spacing: -0.6px;
+    }
+    .hero p.lead {
+      margin: 0 0 26px;
+      font-size: 16.5px;
+      color: #dce7f2;
+      max-width: 620px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .leis-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lei-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 5px 10px;
+      border-radius: 7px;
+    }
+
+    /* Painel resumo lateral do Hero */
+    .hero-panel {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 22px;
+      backdrop-filter: blur(6px);
+    }
+    .hero-panel h3 {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #fed7c7;
+    }
+    .mini-list { display: grid; gap: 10px; }
+    .mini-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(7, 33, 51, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .mini-item code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #fdba9e;
+      flex-shrink: 0;
+    }
+    .dot-ok {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+      flex-shrink: 0;
+    }
+    .dot-warn {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2);
+      flex-shrink: 0;
+    }
+
+    /* Seções */
+    section { padding: 60px 0; }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .sec-head h2 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 3vw, 30px);
+      color: var(--azul-escuro);
+      letter-spacing: -0.4px;
+    }
+    .sec-head p { margin: 0; color: var(--muted); max-width: 650px; }
+
+    /* Filtros de categoria */
+    .filtros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--azul-escuro);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--destaque); color: var(--destaque); }
+    .chip.ativo { background: var(--azul-escuro); border-color: var(--azul-escuro); color: #fff; }
+
+    /* Grade de Sistemas */
+    .grid-sistemas {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 20px;
+    }
+    .sys-card {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 2px 10px rgba(7, 33, 51, 0.04);
+      transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+    }
+    .sys-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(7, 33, 51, 0.09);
+      border-color: var(--destaque);
+    }
+    .sys-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .sys-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: var(--destaque-suave);
+      color: var(--destaque);
+      border: 1px solid #f9d5c6;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .badge-ok { background: var(--verde-claro); color: #166534; }
+    .badge-pncp { background: #e0f2fe; color: var(--azul-primario); }
+    .badge-breve { background: var(--ambar-claro); color: var(--ambar); }
+
+    .sys-card h3 { margin: 0; font-size: 18px; color: var(--azul-escuro); }
+    .sys-sub {
+      display: inline-block;
+      margin-top: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--azul-medio);
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .sys-desc { margin: 0; font-size: 14px; color: var(--muted); }
+    .sys-feats {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      color: #334155;
+    }
+    .sys-feats li::before {
+      content: '✓ ';
+      color: var(--destaque);
+      font-weight: 800;
+    }
+    .sys-foot {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sys-lei { font-size: 11.5px; font-weight: 700; color: #64748b; }
+
+    /* Bloco Conformidade PNCP & PNTP */
+    .sec-branca { background: #fff; border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .info-box {
+      background: var(--cinza-bg);
+      border: 1px solid var(--borda);
+      border-left: 4px solid var(--azul-escuro);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .info-box.destaque { border-left-color: var(--destaque); }
+    .info-box h3 { margin: 0 0 8px; font-size: 16px; color: var(--azul-escuro); }
+    .info-box p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    /* Banner Arquitetura */
+    .arch-banner {
+      background: linear-gradient(135deg, var(--azul-escuro), var(--azul-primario));
+      color: #fff;
+      border-radius: 16px;
+      padding: 32px;
+      border-left: 5px solid var(--destaque);
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .arch-banner h3 { margin: 0 0 10px; font-size: 22px; }
+    .arch-banner p { margin: 0; color: #dce7f2; font-size: 14.5px; }
+    .arch-cta { display: flex; flex-direction: column; gap: 10px; }
+
+    /* Footer */
+    footer {
+      background: var(--azul-escuro);
+      color: #cbd5e1;
+      padding: 44px 0 26px;
+      font-size: 13.5px;
+    }
+    .foot-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 28px;
+      padding-bottom: 26px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .foot-logo-card {
+      background: #ffffff;
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+    .foot-logo-card img {
+      height: 86px;
+      width: auto;
+      display: block;
+    }
+    footer h4 { margin: 0 0 10px; color: #fff; font-size: 14px; text-transform: uppercase; letter-spacing: 0.4px; }
+    footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+    footer a { color: #cbd5e1; text-decoration: none; }
+    footer a:hover { color: #fdba9e; }
+    .foot-bottom {
+      padding-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 880px) {
+      .hero-grid, .arch-banner, .foot-grid { grid-template-columns: 1fr; }
+      .nav-links a.hide-sm { display: none; }
+      .brand-texto small { display: none; }
+      .brand-logo { height: 48px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR BRANCA COM LOGO OFICIAL -->
+  <header class="topbar">
+    <div class="wrap nav-row">
+      <a class="brand" href="#">
+        <img class="brand-logo" src="logo.png" alt="Lei Municipal — Sistemas & Transparência">
+        <span class="brand-texto">
+          <span>LeiMunicipal<span class="ext">.com</span></span>
+          <small>Sistemas &amp; Transparência</small>
+        </span>
+      </a>
+
+      <nav class="nav-links">
+        <a class="hide-sm" href="#sistemas">Sistemas</a>
+        <a class="hide-sm" href="#conformidade">Conformidade Legal</a>
+        <a class="hide-sm" href="#arquitetura">Integração PNCP</a>
+        <a class="hide-sm" href="#contato">Contato</a>
+        <a id="btnTopoDemo" class="btn btn-destaque" href="#sistemas">Acessar Módulos</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Plataforma Modular para o Poder Legislativo Municipal</div>
+        <h1>Transparência, Governança e Integração PNCP em um único ecossistema</h1>
+        <p class="lead">
+          Sistemas especializados para Câmaras Municipais e Consórcios Públicos com arquitetura multi-entidade,
+          dados abertos automatizados e conformidade nativa com o PNTP, LAI, LGPD e Nova Lei de Licitações.
+        </p>
+        <div class="hero-actions">
+          <a href="#sistemas" class="btn btn-destaque">Explorar Sistemas</a>
+          <a id="btnHeroDemo" href="#sistemas" target="_blank" rel="noopener" class="btn btn-ghost">Ver Demonstração Ativa</a>
+        </div>
+        <div class="leis-row">
+          <span class="lei-tag">Lei nº 14.133/2021 (PNCP)</span>
+          <span class="lei-tag">Lei nº 12.527/2011 (LAI)</span>
+          <span class="lei-tag">Lei nº 13.709/2018 (LGPD)</span>
+          <span class="lei-tag">Lei nº 4.320/1964</span>
+          <span class="lei-tag">Padrão PNTP / TCM-BA</span>
+        </div>
+      </div>
+
+      <aside class="hero-panel">
+        <h3>Ecossistema de Subdomínios</h3>
+        <div id="listaSubdominiosHero" class="mini-list"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VITRINE DE SISTEMAS -->
+  <section id="sistemas">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Módulos da Plataforma</h2>
+          <p>Cada sistema opera em subdomínio dedicado, com isolamento completo de dados por entidade e painel de gestão integrado.</p>
+        </div>
+      </div>
+
+      <div id="filtrosCategoria" class="filtros"></div>
+      <div id="gradeSistemas" class="grid-sistemas"></div>
+    </div>
+  </section>
+
+  <!-- CONFORMIDADE LEGAL E PNCP -->
+  <section id="conformidade" class="sec-branca">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Conformidade Técnica e Legal</h2>
+          <p>Projetado para eliminar redigitação e atender aos critérios de transparência ativa, controle interno e tribunais de contas.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="info-box destaque">
+          <h3>Integração Nativa ao PNCP (v2.6)</h3>
+          <p>Cadastro guiado de dispensas, inexigibilidades, licitações, itens, atas e contratos com conferência pré-envio, validação de domínios oficiais, controle de prazos do Art. 94 e publicação sincronizada no portal da Câmara.</p>
+        </div>
+        <div class="info-box">
+          <h3>Transparência Ativa e Dados Abertos</h3>
+          <p>Exportação estruturada em CSV e JSON, rastreabilidade de processos de pagamento com vinculação de PDFs digitalizados, relatórios estatísticos anuais do e-SIC e mascaramento automático de CPFs conforme a LGPD.</p>
+        </div>
+        <div class="info-box destaque">
+          <h3>Auditoria e Controle Multi-Entidade</h3>
+          <p>Gestão centralizada de entidades com logs de auditoria, controle de perfis de acesso, autenticação única (SSO) entre módulos e monitoramento automático de prazos legais.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARQUITETURA E CONTATO -->
+  <section id="arquitetura">
+    <div class="wrap">
+      <div class="arch-banner">
+        <div>
+          <h3>Cadastro único na Câmara, publicidade sincronizada</h3>
+          <p>
+            A arquitetura em subdomínios independentes da plataforma <strong>LeiMunicipal.com</strong> permite que cada ente público ative apenas os módulos de que precisa hoje e expanda gradualmente — mantendo URLs padronizadas, APIs abertas e conformidade contínua.
+          </p>
+        </div>
+        <div class="arch-cta">
+          <a id="btnContatoEmail" href="mailto:contato@leimunicipal.com" class="btn btn-destaque">Falar com o Suporte Técnico</a>
+          <a id="btnContatoWhats" href="#contato" target="_blank" rel="noopener" class="btn btn-ghost">Solicitar Apresentação</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER INSTITUCIONAL -->
+  <footer id="contato">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <div class="foot-logo-card">
+            <img src="logo.png" alt="Lei Municipal — Sistemas & Transparência">
+          </div>
+          <p id="footEmpresa" style="margin:0 0 6px; font-weight:700; color:#fff;"></p>
+          <p id="footCnpj" style="margin:0 0 6px;"></p>
+          <p id="footLocal" style="margin:0;"></p>
+        </div>
+        <div>
+          <h4>Endereços dos Módulos</h4>
+          <ul id="footLinksSistemas"></ul>
+        </div>
+        <div>
+          <h4>Atendimento Técnico e Institucional</h4>
+          <ul>
+            <li>E-mail: <a id="footEmailLink" href="#"></a></li>
+            <li id="footWhatsWrap" style="display:none;">WhatsApp: <a id="footWhatsLink" href="#" target="_blank" rel="noopener"></a></li>
+            <li>Horário: Segunda a Sexta, 08h às 18h (Horário de Brasília)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© <span id="anoAtual"></span> LeiMunicipal.com — Sistemas &amp; Transparência Pública.</span>
+        <span>Arquitetura Multi-Entidade • HTTPS • LGPD • Dados Abertos</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. DADOS INSTITUCIONAIS DA PLATAFORMA (EDITE AQUI ANTES DE PUBLICAR)
+    // =========================================================================
+    const PLATAFORMA = {
+      razaoSocial: 'SUA RAZÃO SOCIAL LTDA / ME', // <-- Preencha igual ao formulário do PNCP
+      cnpj: '00.000.000/0001-00',               // <-- Preencha seu CNPJ
+      cidadeUf: 'Senhor do Bonfim — BA',
+      emailTecnico: 'contato@leimunicipal.com', // <-- E-mail institucional / suporte
+      whatsappNumero: '',                       // <-- Ex.: '5574999999999' (deixe vazio para ocultar)
+      whatsappExibicao: '(74) 99999-9999',
+      urlDemonstracao: 'https://pagamentos.leimunicipal.com/?e=senhor-do-bonfim'
+    };
+
+    // =========================================================================
+    // 2. CATÁLOGO DE SISTEMAS (PARA ADICIONAR UM NOVO SISTEMA, ADICIONE 1 BLOCO)
+    //    status: 'OPERACIONAL' | 'PNCP' | 'EM_BREVE'
+    // =========================================================================
+    const SISTEMAS = [
+      {
+        id: 'transparencia',
+        icone: 'TR',
+        nome: 'Portal da Transparência, GED & e-SIC',
+        subdominio: 'transparencia.leimunicipal.com',
+        url: 'https://transparencia.leimunicipal.com',
+        categoria: 'Transparência & Controle',
+        status: 'OPERACIONAL',
+        rotuloStatus: 'Operacional',
+        legislacao: 'LAI • PNTP • LGPD',
+        resumo: 'Publicação de atos oficiais, acervo documental digitalizado, Ouvidoria e e-SIC com robô automático de prazos e relatórios estatísticos.',
+        recursos: [
+          'Gestão Eletrônica de Documentos (acervo público e restrito)',
+          'e-SIC e Ouvidoria com protocolo verificável e anexos em PDF',
+          'Relatório Estatístico Anual (A4/PDF) e exportação CSV'
+        ]
+      },
+      {
+        id: 'pagamentos',
+        icone: 'PG',
+        nome: 'Processos de Pagamento & TCM-BA',
+        subdominio: 'pagamentos.leimunicipal.com',
+        url: 'https://pagamentos.leimunicipal.com',
+        categoria: 'Contratações & Finanças',
+        status: 'OPERACIONAL',
+        rotuloStatus: 'Operacional',
+        legislacao: 'PNTP • LGPD • TCM-BA',
+        resumo: 'Conciliação automatizada de despesas com arquivos do TCM-BA, leitura assistida de PDFs, consulta pública instantânea e API de Dados Abertos.',
+        recursos: [
+          'Consulta pública com visualização de PDFs na própria tela',
+          'Mascaramento automático de CPF conforme a LGPD',
+          'API JSON/CSV aberta e sincronização com o Painel Master'
+        ]
+      },
+      {
+        id: 'pncp',
+        icone: 'PN',
+        nome: 'Licitações, Contratos & Integração PNCP',
+        subdominio: 'pncp.leimunicipal.com',
+        url: 'https://pncp.leimunicipal.com',
+        categoria: 'Contratações & Finanças',
+        status: 'PNCP',
+        rotuloStatus: 'Integração PNCP v2.6',
+        legislacao: 'Lei nº 14.133/2021',
+        resumo: 'Cadastro guiado de dispensas, inexigibilidades, editais, atas e contratos com conferência pré-envio e publicação sincronizada no PNCP e Portal.',
+        recursos: [
+          'Validador pré-PNCP (regras v2.6) e alerta de prazos do Art. 94',
+          'Extração assistida de editais/itens e importação de planilhas',
+          'Espelhamento automático de processos já publicados no PNCP'
+        ]
+      },
+      {
+        id: 'patrimonio',
+        icone: 'PT',
+        nome: 'Patrimônio Público Municipal',
+        subdominio: 'patrimonio.leimunicipal.com',
+        url: 'https://patrimonio.leimunicipal.com',
+        categoria: 'Gestão Interna',
+        status: 'OPERACIONAL',
+        rotuloStatus: 'Operacional',
+        legislacao: 'Lei nº 4.320/64 • SIGA / TCM-BA',
+        resumo: 'Inventário de bens móveis e imóveis com fichas A4, controle de responsáveis e setores, geolocalização, exportação SIGA e transparência.',
+        recursos: [
+          'Cadastro completo com fotos, tombamento e termo de guarda',
+          'Exportação estruturada compatível com SIGA / TCM-BA',
+          'Vitrine pública de transparência patrimonial'
+        ]
+      },
+      {
+        id: 'frota',
+        icone: 'FR',
+        nome: 'Gestão de Frota Municipal',
+        subdominio: 'frota.leimunicipal.com',
+        url: 'https://frota.leimunicipal.com',
+        categoria: 'Gestão Interna',
+        status: 'OPERACIONAL',
+        rotuloStatus: 'Operacional',
+        legislacao: 'Controle Interno • TCM-BA',
+        resumo: 'Controle integrado de veículos oficiais, abastecimentos, manutenções, diário de bordo e sincronização com o módulo de Patrimônio.',
+        recursos: [
+          'Integração de veículos tombados com o Patrimônio Público',
+          'Acompanhamento de quilometragem, consumo e manutenção',
+          'Relatórios gerenciais prontos para prestação de contas'
+        ]
+      },
+      {
+        id: 'gabinetes',
+        icone: 'GA',
+        nome: 'Controle de Acesso e Gabinetes',
+        subdominio: 'gabinetes.leimunicipal.com',
+        url: 'https://gabinetes.leimunicipal.com',
+        categoria: 'Gestão Interna',
+        status: 'OPERACIONAL',
+        rotuloStatus: 'Operacional',
+        legislacao: 'Governança Legislativa',
+        resumo: 'Recepção digital, crachás numerados com QR Code, pré-agendamento de visitas e painel público em tempo real da disponibilidade dos gabinetes.',
+        recursos: [
+          'Painel público de status (Aberto, Ocupado, Fechado)',
+          'Leitura por QR Code / código de barras e emissão de crachás',
+          'Relatórios mensais de atendimento por gabinete'
+        ]
+      },
+      {
+        id: 'diario',
+        icone: 'DO',
+        nome: 'Diário Oficial Eletrônico (DOE)',
+        subdominio: 'diario.leimunicipal.com',
+        url: 'https://diario.leimunicipal.com',
+        categoria: 'Transparência & Controle',
+        status: 'OPERACIONAL',
+        rotuloStatus: 'Operacional',
+        legislacao: 'Publicidade Oficial',
+        resumo: 'Geração, diagramação e publicação de edições oficiais com busca textual, numeração sequencial e validação de autenticidade.',
+        recursos: [
+          'Edições oficiais pesquisáveis por data, tipo e palavra-chave',
+          'Compartilhamento de base multi-entidade com a suíte',
+          'Arquivo permanente para consulta do cidadão e órgãos de controle'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. RENDERIZAÇÃO AUTOMÁTICA DA INTERFACE
+    // =========================================================================
+    let categoriaAtiva = 'Todos';
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function classeBadge(status) {
+      if (status === 'OPERACIONAL') return 'badge-ok';
+      if (status === 'PNCP') return 'badge-pncp';
+      return 'badge-breve';
+    }
+
+    function renderizarHero() {
+      const box = document.getElementById('listaSubdominiosHero');
+      box.innerHTML = SISTEMAS.map((s) => `
+        <div class="mini-item">
+          <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+            <span class="${s.status === 'OPERACIONAL' ? 'dot-ok' : 'dot-warn'}"></span>
+            <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600;">${esc(s.nome)}</span>
+          </div>
+          <code>${esc(s.subdominio)}</code>
+        </div>
+      `).join('');
+    }
+
+    function renderizarFiltros() {
+      const categorias = ['Todos', ...new Set(SISTEMAS.map((s) => s.categoria))];
+      const box = document.getElementById('filtrosCategoria');
+      box.innerHTML = categorias.map((cat) => `
+        <button type="button" class="chip ${cat === categoriaAtiva ? 'ativo' : ''}" onclick='filtrarCategoria(${JSON.stringify(cat)})'>
+          ${esc(cat)}
+        </button>
+      `).join('');
+    }
+
+    function filtrarCategoria(cat) {
+      categoriaAtiva = cat;
+      renderizarFiltros();
+      renderizarSistemas();
+    }
+
+    function renderizarSistemas() {
+      const lista = categoriaAtiva === 'Todos'
+        ? SISTEMAS
+        : SISTEMAS.filter((s) => s.categoria === categoriaAtiva);
+
+      const grade = document.getElementById('gradeSistemas');
+      grade.innerHTML = lista.map((s) => {
+        const temUrl = Boolean(s.url && s.status !== 'EM_BREVE');
+        const botao = temUrl
+          ? `<a class="btn btn-primario" href="${esc(s.url)}" target="_blank" rel="noopener">Acessar Módulo →</a>`
+          : `<span class="btn btn-disabled">Em breve</span>`;
+
+        return `
+          <article class="sys-card">
+            <div class="sys-top">
+              <div class="sys-ico">${esc(s.icone)}</div>
+              <span class="badge ${classeBadge(s.status)}">${esc(s.rotuloStatus)}</span>
+            </div>
+            <div>
+              <h3>${esc(s.nome)}</h3>
+              <span class="sys-sub">${esc(s.subdominio)}</span>
+            </div>
+            <p class="sys-desc">${esc(s.resumo)}</p>
+            <ul class="sys-feats">
+              ${s.recursos.map((r) => `<li>${esc(r)}</li>`).join('')}
+            </ul>
+            <div class="sys-foot">
+              <span class="sys-lei">${esc(s.legislacao)}</span>
+              ${botao}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function aplicarDadosInstitucionais() {
+      document.getElementById('anoAtual').textContent = new Date().getFullYear();
+      document.getElementById('footEmpresa').textContent = PLATAFORMA.razaoSocial;
+      document.getElementById('footCnpj').textContent = `CNPJ: ${PLATAFORMA.cnpj}`;
+      document.getElementById('footLocal').textContent = PLATAFORMA.cidadeUf;
+
+      const emailLink = document.getElementById('footEmailLink');
+      emailLink.textContent = PLATAFORMA.emailTecnico;
+      emailLink.href = `mailto:${PLATAFORMA.emailTecnico}`;
+      document.getElementById('btnContatoEmail').href = `mailto:${PLATAFORMA.emailTecnico}`;
+
+      if (PLATAFORMA.urlDemonstracao) {
+        document.getElementById('btnHeroDemo').href = PLATAFORMA.urlDemonstracao;
+      }
+
+      if (PLATAFORMA.whatsappNumero) {
+        const urlWa = `https://wa.me/${PLATAFORMA.whatsappNumero}?text=${encodeURIComponent('Olá! Gostaria de conhecer a plataforma LeiMunicipal.com.')}`;
+        document.getElementById('btnContatoWhats').href = urlWa;
+        document.getElementById('footWhatsWrap').style.display = 'list-item';
+        const wl = document.getElementById('footWhatsLink');
+        wl.href = urlWa;
+        wl.textContent = PLATAFORMA.whatsappExibicao || PLATAFORMA.whatsappNumero;
+      } else {
+        document.getElementById('btnContatoWhats').href = `mailto:${PLATAFORMA.emailTecnico}?subject=Apresenta%C3%A7%C3%A3o%20LeiMunicipal.com`;
+        document.getElementById('btnContatoWhats').removeAttribute('target');
+      }
+
+      document.getElementById('footLinksSistemas').innerHTML = SISTEMAS.map((s) => `
+        <li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.subdominio)}</a></li>
+      `).join('');
+    }
+
+    aplicarDadosInstitucionais();
+    renderizarHero();
+    renderizarFiltros();
+    renderizarSistemas();
+  </script>
+</body>
+</html>
